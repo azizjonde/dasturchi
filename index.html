@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZIZJON DEV STUDIO — HTML, CSS va GitHub Interaktiv Qo‘llanma</title>
+  <!-- Chrome tab tepasida ko'rinadigan dumaloq Favicon ikonkasi -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-weight='900' font-size='32' fill='%23ffffff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+    }
+
+    code, pre, textarea {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      background-color: #030712;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Harakatlanuvchi tezkor gradient nur va to'r */
+    .cyber-mesh {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 75%, rgba(99, 102, 241, 0.16), transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+      pointer-events: none;
+      z-index: 0;
+      animation: meshPulse 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes meshPulse {
+      0% { opacity: 0.75; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* Silliq suzuvchi animatsiyalar */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes borderGlow {
+      0%, 100% { border-color: rgba(56, 189, 248, 0.25); box-shadow: 0 0 0 rgba(56, 189, 248, 0); }
+      50% { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 24px rgba(56, 189, 248, 0.18); }
+    }
+
+    @keyframes slideReveal {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .animate-glow-card {
+      animation: borderGlow 4s ease-in-out infinite;
+    }
+
+    .reveal-section {
+      animation: slideReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .card-interactive {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-interactive:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.5);
+      box-shadow: 0 14px 30px rgba(2, 6, 23, 0.7);
+    }
+
+    .tab-trigger.active {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #020617;
+      font-weight: 800;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+  </style>
+</head>
+<body class="relative pb-16">
+
+  <div class="cyber-mesh"></div>
+
+  <!-- Tezkor xabarnoma -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 border border-sky-400/50 px-4 py-3 text-xs sm:text-sm font-bold text-sky-200 shadow-2xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Yuqori Navigatsiya Paneli -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-lg animate-float">
+          A
+        </div>
+        <div>
+          <div class="font-black text-base sm:text-lg tracking-tight text-white flex items-center gap-2">
+            <span>AZIZJON <span class="text-sky-400">DEV</span></span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">
+              <i data-lucide="zap" class="w-3 h-3"></i> TEZKOR REJIM
+            </span>
+          </div>
+          <div class="text-[11px] text-slate-400">HTML5 • CSS3 • Animatsiyalar • Git & GitHub • Muallif: Azizjon</div>
+        </div>
+      </div>
+
+      <!-- Bo'limlar tugmalari -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+        <button type="button" onclick="openTab('htmlcss')" id="nav-htmlcss" class="tab-trigger active px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+          <span>HTML & CSS Qo‘llanma</span>
+        </button>
+        <button type="button" onclick="openTab('editor')" id="nav-editor" class="tab-trigger px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>Jonli Kod Muharriri</span>
+        </button>
+        <button type="button" onclick="openTab('animations')" id="nav-animations" class="tab-trigger px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-400"></i>
+          <span>CSS Animatsiyalar</span>
+        </button>
+        <button type="button" onclick="openTab('github')" id="nav-github" class="tab-trigger px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+          <i data-lucide="git-branch" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>Git & GitHub</span>
+        </button>
+        <button type="button" onclick="openTab('cheatsheet')" id="nav-cheatsheet" class="tab-trigger px-3.5 py-2 rounded-xl border border-white/10 bg-white/5 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-pink-400"></i>
+          <span>Teglar & Xossalar</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- ==================== 1. HTML & CSS DARSLAR (DARHOL OCHIQ) ==================== -->
+    <section id="tab-htmlcss" class="tab-view reveal-section space-y-6">
+
+      <!-- Yuqori tezkor ma'lumot va qidiruv -->
+      <div class="glass-panel animate-glow-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <img
+            src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=240&q=80"
+            alt="Dasturlash muhiti"
+            class="w-16 h-16 rounded-xl object-cover border border-sky-400/30 shrink-0"
+            onerror="this.src='https://placehold.co/200x200/0f172a/38bdf8?text=CODE'"
+          />
+          <div>
+            <h1 class="text-lg sm:text-xl font-black text-white">HTML5 va CSS3 To‘liq Amaliy Ma’lumotlar Bazasi</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              Har bir mavzuda tayyor kod, brauzerda chiqadigan natija rasmi va jonli muharrirda sinash tugmasi bor.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="lessonSearch" type="text" oninput="renderLessons()" placeholder="Mavzu yoki teg qidirish..." class="w-full rounded-xl bg-slate-950 border border-white/15 pl-9 pr-3 py-2 text-xs text-white outline-none focus:border-sky-400" />
+          </div>
+          <select id="lessonCategory" onchange="renderLessons()" class="rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs font-bold text-slate-200 outline-none">
+            <option value="all">Barcha bo‘limlar</option>
+            <option value="HTML5">HTML5 Tuzilma</option>
+            <option value="CSS3">CSS3 Layout (Flex/Grid)</option>
+            <option value="UI">Zamonaviy UI Dizayn</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dars kartalari gridi -->
+      <div id="lessonsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+
+      <!-- Jonli Flexbox va Grid Simulator -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-5 h-5 text-sky-400"></i>
+            <h2 class="text-base sm:text-lg font-black text-white">Interaktiv CSS Flexbox Simulatori</h2>
+          </div>
+          <span class="text-xs text-slate-400">Parametrlarni o‘zgartiring — natija bir zumda ko‘rinadi</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-400 block mb-1">justify-content (Gorizontal):</label>
+            <select id="simJustify" onchange="updateFlexSim()" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="flex-start">flex-start (Chapga)</option>
+              <option value="center" selected>center (Markazga)</option>
+              <option value="flex-end">flex-end (O‘ngga)</option>
+              <option value="space-between">space-between (Chetlarga)</option>
+              <option value="space-around">space-around (Atrofi teng)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-400 block mb-1">align-items (Vertikal):</label>
+            <select id="simAlign" onchange="updateFlexSim()" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="stretch">stretch (Cho‘zish)</option>
+              <option value="center" selected>center (O‘rtaga)</option>
+              <option value="flex-start">flex-start (Tepaga)</option>
+              <option value="flex-end">flex-end (Pastga)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-400 block mb-1">flex-direction (Yo‘nalish):</label>
+            <select id="simDir" onchange="updateFlexSim()" class="w-full rounded-xl bg-slate-950 border border-white/15 px-3 py-2 text-xs text-white">
+              <option value="row" selected>row (Qator bo‘ylab)</option>
+              <option value="column">column (Ustun bo‘ylab)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="flexStage" class="min-h-[150px] rounded-2xl bg-slate-950 border border-sky-500/30 p-4 flex items-center justify-center gap-3 transition-all">
+          <div class="px-4 py-3 rounded-xl bg-sky-500 text-slate-950 font-black text-xs shadow-lg">01. HTML</div>
+          <div class="px-4 py-3 rounded-xl bg-indigo-500 text-white font-black text-xs shadow-lg">02. CSS</div>
+          <div class="px-4 py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs shadow-lg">03. JS</div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-white/10 rounded-xl px-4 py-2.5">
+          <code id="flexCssText" class="text-xs text-sky-300 overflow-x-auto">display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 12px;</code>
+          <button type="button" onclick="copyText(document.getElementById('flexCssText').textContent)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white shrink-0 cursor-pointer">
+            Nusxa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. JONLI KOD MUHARRIRI ==================== -->
+    <section id="tab-editor" class="tab-view hidden reveal-section space-y-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="terminal" class="w-5 h-5 text-emerald-400"></i>
+            <span>Jonli HTML & CSS Kod Muharriri (Real-Time)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Chap tarafga kod yozing — o‘ng tarafda natija darhol yangilanadi</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="loadTemplate('card')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="credit-card" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>Profil Karta</span>
+          </button>
+          <button type="button" onclick="loadTemplate('navbar')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="panel-top" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Sayt Menyusi</span>
+          </button>
+          <button type="button" onclick="loadTemplate('grid')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="columns" class="w-3.5 h-3.5 text-purple-400"></i>
+            <span>CSS Grid Galereya</span>
+          </button>
+          <button type="button" onclick="runEditorCode()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Ishga tushirish</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl overflow-hidden border border-white/15 bg-slate-950 flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-900 border-b border-white/10 flex items-center justify-between text-xs">
+            <span class="font-bold text-sky-400">index.html (Kod yozing)</span>
+            <button type="button" onclick="copyText(document.getElementById('codeArea').value)" class="text-slate-300 hover:text-white font-bold flex items-center gap-1 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Nusxa olish</span>
+            </button>
+          </div>
+          <textarea id="codeArea" oninput="runEditorCode()" spellcheck="false" class="w-full h-[400px] bg-slate-950 text-emerald-300 p-4 text-xs sm:text-sm leading-relaxed outline-none resize-none"></textarea>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-white/15 bg-white flex flex-col">
+          <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs text-slate-700 font-bold">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="monitor" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Brauzer Natijasi (Jonli)</span>
+            </span>
+            <span class="text-[11px] text-emerald-700">Avtomatik yangilanadi</span>
+          </div>
+          <iframe id="liveFrame" title="Jonli natija" class="w-full h-[400px] bg-white border-0"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CSS ANIMATSIYALAR LABORATORIYASI ==================== -->
+    <section id="tab-animations" class="tab-view hidden reveal-section space-y-5">
+      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5 text-purple-400"></i>
+            <span>CSS3 Tayyor Animatsiyalar To‘plami</span>
+          </h2>
+          <p class="text-xs text-slate-400">Har bir animatsiyani jonli ko‘ring, kodini nusxalang yoki muharrirda tahrirlang</p>
+        </div>
+      </div>
+
+      <div id="animationsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== 4. GIT VA GITHUB TO'LIQ QO'LLANMA ==================== -->
+    <section id="tab-github" class="tab-view hidden reveal-section space-y-5">
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-8 space-y-2">
+          <h2 class="text-xl font-black text-white flex items-center gap-2">
+            <i data-lucide="git-branch" class="w-5 h-5 text-amber-400"></i>
+            <span>Loyihani GitHub va Vercel’ga Xatosiz Joylash</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Kompyuterdagi loyihangizni GitHub repozitoriysiga yuklash va Vercel orqali internetga chiqarish bo‘yicha aniq amaliy buyruqlar.
+          </p>
+        </div>
+        <div class="lg:col-span-4">
+          <img
+            src="https://images.unsplash.com/photo-1618401471353-b98afee0b2eb?auto=format&fit=crop&w=500&q=80"
+            alt="Git va GitHub versiya boshqaruvi"
+            class="w-full h-32 rounded-xl object-cover border border-white/10"
+            onerror="this.src='https://placehold.co/400x200/0f172a/f59e0b?text=GitHub+Workflow'"
+          />
+        </div>
+      </div>
+
+      <!-- Muhim ogohlantirish -->
+      <div class="rounded-2xl bg-rose-950/50 border border-rose-500/40 p-4 sm:p-5 flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+        <div class="space-y-1 text-xs sm:text-sm">
+          <div class="font-extrabold text-rose-200">Eng ko‘p uchraydigan xato: <code class="bg-rose-900/80 px-1.5 py-0.5 rounded">Permission denied (AppData)</code></div>
+          <p class="text-slate-300">
+            Hech qachon <code class="text-amber-300">C:\Users\user</code> (bosh <code class="text-amber-300">~</code>) papkasida <code class="text-amber-300">git init</code> qilmang! Avval loyiha papkasiga (<code class="text-sky-300">cd Desktop/loyiha</code>) kiring, keyin Git buyruqlarini yozing.
+          </p>
+        </div>
+      </div>
+
+      <div id="gitStepsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 5. HTML & CSS TEGLAR VA XOSSALAR MA'LUMOTNOMASI ==================== -->
+    <section id="tab-cheatsheet" class="tab-view hidden reveal-section space-y-5">
+      <div class="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-pink-400"></i>
+            <span>Eng Kerakli HTML5 Teglar va CSS3 Xossalar Jadvali</span>
+          </h2>
+          <p class="text-xs text-slate-400">Har bir teg va xossaning qisqa vazifasi hamda tayyor namunasi</p>
+        </div>
+      </div>
+
+      <div id="cheatGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <script>
+    function refreshIcons() {
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      refreshIcons();
+      clearTimeout(window._toastId);
+      window._toastId = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 2400);
+    }
+
+    function copyText(text) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand('copy');
+      document.body.removeChild(area);
+      showToast('Kod nusxalandi');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-trigger').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.getElementById('nav-' + tabName).classList.add('active');
+      refreshIcons();
+    }
+
+    /* ============================================================
+       1. HTML & CSS DARSLAR MA'LUMOTLAR BAZASI
+       ============================================================ */
+    const LESSONS = [
+      {
+        category: 'HTML5',
+        title: 'Semantik HTML5 Sahifa Tuzilmasi',
+        desc: 'Brauzer va qidiruv tizimlari sahifani to‘g‘ri tushunishi uchun header, nav, main, section va footer teglaridan foydalaning.',
+        img: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=320&q=80',
+        caption: 'Natija: Toza header va maqola strukturasi',
+        code: `<header style="background:#0f172a;color:#fff;padding:14px 18px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-family:sans-serif;">
+  <strong>AZIZJON DEV</strong>
+  <nav style="display:flex;gap:14px;font-size:13px;">
+    <a href="#home" style="color:#38bdf8;text-decoration:none;">Bosh sahifa</a>
+    <a href="#docs" style="color:#cbd5e1;text-decoration:none;">Qo‘llanma</a>
+  </nav>
+</header>
+
+<main style="margin-top:12px;padding:16px;border-radius:12px;background:#f8fafc;color:#0f172a;font-family:sans-serif;">
+  <h2 style="margin:0 0 6px;">Semantik HTML5</h2>
+  <p style="margin:0;font-size:14px;color:#475569;">Har bir bo‘lim o‘z ma’nosiga ega teg ichida joylashadi.</p>
+</main>`
+      },
+      {
+        category: 'HTML5',
+        title: 'Zamonaviy Form va Validatsiya',
+        desc: 'Foydalanuvchi kiritgan ma’lumotlarni tekshirish uchun type="email", required va minlength atributlari ishlatiladi.',
+        img: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=320&q=80',
+        caption: 'Natija: Tezkor qayta aloqa formasi',
+        code: `<form onsubmit="event.preventDefault();this.querySelector('button').textContent='Yuborildi!';" style="max-width:320px;margin:12px auto;padding:18px;border-radius:14px;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;gap:10px;">
+  <label style="font-size:12px;color:#94a3b8;">Ismingiz:</label>
+  <input type="text" placeholder="Azizjon" required style="padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+  <label style="font-size:12px;color:#94a3b8;">Email manzil:</label>
+  <input type="email" placeholder="azizjon@dev.uz" required style="padding:9px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;" />
+  <button type="submit" style="padding:10px;border:none;border-radius:8px;background:#38bdf8;color:#020617;font-weight:800;cursor:pointer;">Xabar Yuborish</button>
+</form>`
+      },
+      {
+        category: 'CSS3',
+        title: 'CSS Grid Auto-Fit Responsive Ustunlar',
+        desc: 'Media query yozmasdan ham telefon va katta ekranlarga avtomatik moslashuvchi ustunlar yaratish usuli.',
+        img: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=320&q=80',
+        caption: 'Natija: Moslashuvchan 3 ustunli kartalar',
+        code: `<style>
+  .grid-demo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px;
+    padding: 16px;
+    font-family: sans-serif;
+  }
+  .box {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    font-weight: 800;
+  }
+</style>
+<div class="grid-demo">
+  <div class="box">HTML5</div>
+  <div class="box">CSS3</div>
+  <div class="box">GitHub</div>
+</div>`
+      },
+      {
+        category: 'UI',
+        title: 'Glassmorphism (Shaffof Oyna) Dizayni',
+        desc: 'backdrop-filter: blur() xossasi orqali zamonaviy yarim shaffof interfeys kartalarini yaratish.',
+        img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=320&q=80',
+        caption: 'Natija: Shaffof blur karta effekti',
+        code: `<style>
+  body { background: linear-gradient(135deg, #312e81, #0284c7); padding: 24px; font-family: sans-serif; }
+  .glass {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 18px;
+    padding: 20px;
+    color: #fff;
+  }
+</style>
+<div class="glass">
+  <h3 style="margin:0 0 6px;">Glassmorphism UI</h3>
+  <p style="margin:0;font-size:13px;color:#e2e8f0;">Zamonaviy veb-dizayndagi eng mashhur uslub.</p>
+</div>`
+      }
+    ];
+
+    function renderLessons() {
+      const q = document.getElementById('lessonSearch').value.trim().toLowerCase();
+      const cat = document.getElementById('lessonCategory').value;
+      const grid = document.getElementById('lessonsGrid');
+
+      const filtered = LESSONS.map((l, idx) => ({ ...l, idx })).filter(item => {
+        const okCat = cat === 'all' || item.category === cat;
+        const okQ = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      grid.innerHTML = '';
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'glass-panel card-interactive rounded-2xl p-5 flex flex-col justify-between space-y-4';
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30 text-[11px] font-extrabold uppercase">${item.category}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openInEditor(${item.idx})" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                  <span>Jonli Sinash</span>
+                </button>
+                <button type="button" onclick="copyText(LESSONS[${item.idx}].code)" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Nusxa</span>
+                </button>
+              </div>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-black text-white">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${item.desc}</p>
+
+            <!-- Kod natijasining original ko'rinishi rasmi -->
+            <div class="rounded-xl bg-slate-950/90 border border-white/10 p-2.5 flex items-center gap-3">
+              <img src="${item.img}" alt="${item.title}" class="w-16 h-12 rounded-lg object-cover shrink-0 border border-white/10" onerror="this.src='https://placehold.co/240x160/0f172a/38bdf8?text=UI'" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-sky-300">${item.caption}</div>
+                <div class="text-[11px] text-slate-400">Kod qanday ishlashini ko‘rish uchun "Jonli Sinash" ni bosing</div>
+              </div>
+            </div>
+
+            <pre class="rounded-xl bg-slate-950 border border-white/10 p-3.5 text-xs text-sky-200 overflow-x-auto leading-relaxed"><code>${escapeHtml(item.code)}</code></pre>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    function openInEditor(idx) {
+      document.getElementById('codeArea').value = LESSONS[idx].code;
+      runEditorCode();
+      openTab('editor');
+      showToast('Kod jonli muharrirga yuklandi');
+    }
+
+    function updateFlexSim() {
+      const j = document.getElementById('simJustify').value;
+      const a = document.getElementById('simAlign').value;
+      const d = document.getElementById('simDir').value;
+      const stage = document.getElementById('flexStage');
+      stage.style.justifyContent = j;
+      stage.style.alignItems = a;
+      stage.style.flexDirection = d;
+      document.getElementById('flexCssText').textContent = `display: flex; flex-direction: ${d}; justify-content: ${j}; align-items: ${a}; gap: 12px;`;
+    }
+
+    /* ============================================================
+       2. JONLI KOD MUHARRIRI SHABLONLARI
+       ============================================================ */
+    const TEMPLATES = {
+      card: `<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#030712; font-family:sans-serif; }
+  .dev-card {
+    width: 310px; padding: 24px; border-radius: 20px;
+    background: linear-gradient(145deg, #0f172a, #1e1b4b);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #fff; box-shadow: 0 20px 45px rgba(56, 189, 248, 0.2);
+    transition: transform 0.25s ease;
+  }
+  .dev-card:hover { transform: translateY(-6px); }
+  .badge { background:#38bdf8; color:#020617; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800; }
+  button { margin-top:14px; width:100%; padding:11px; border:none; border-radius:12px; background:linear-gradient(90deg,#38bdf8,#6366f1); color:#fff; font-weight:700; cursor:pointer; }
+</style>
+<div class="dev-card">
+  <span class="badge">AZIZJON DEV</span>
+  <h2 style="margin:12px 0 6px;">Frontend Muhandis</h2>
+  <p id="status" style="color:#cbd5e1;font-size:13px;margin:0;">HTML5, CSS3 va GitHub asosida zamonaviy interfeyslar.</p>
+  <button onclick="document.getElementById('status').textContent='Loyiha muvaffaqiyatli ishga tushdi!'; this.textContent='Faol Holat';">Sinab Ko‘rish</button>
+</div>`,
+      navbar: `<style>
+  body { margin:0; background:#090d16; font-family:sans-serif; color:#fff; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; background:#0f172a; border-bottom:1px solid #1e293b; }
+  .menu { display:flex; gap:10px; }
+  .menu button { background:#1e293b; border:1px solid #334155; color:#e2e8f0; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; }
+  .menu button:hover { background:#38bdf8; color:#020617; }
+</style>
+<header>
+  <strong style="color:#38bdf8;">AZIZJON STUDIO</strong>
+  <div class="menu">
+    <button onclick="document.getElementById('view').textContent='Asosiy sahifa ochildi'">Asosiy</button>
+    <button onclick="document.getElementById('view').textContent='Loyihalar ro‘yxati ochildi'">Loyihalar</button>
+  </div>
+</header>
+<div style="padding:32px;text-align:center;"><h3 id="view">Yuqoridagi tugmalardan birini bosing</h3></div>`,
+      grid: `<style>
+  body { margin:0; padding:20px; background:#030712; font-family:sans-serif; color:#fff; }
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; }
+  .item { background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:16px; text-align:center; }
+  .item strong { color:#38bdf8; display:block; margin-bottom:4px; }
+</style>
+<div class="gallery">
+  <div class="item"><strong>01</strong>HTML5 Strukturasi</div>
+  <div class="item"><strong>02</strong>CSS3 Flexbox & Grid</div>
+  <div class="item"><strong>03</strong>Animatsiya & UI</div>
+  <div class="item"><strong>04</strong>GitHub & Vercel</div>
+</div>`
+    };
+
+    function loadTemplate(key) {
+      document.getElementById('codeArea').value = TEMPLATES[key];
+      runEditorCode();
+    }
+
+    function runEditorCode() {
+      const code = document.getElementById('codeArea').value;
+      document.getElementById('liveFrame').srcdoc = code;
+    }
+
+    /* ============================================================
+       3. CSS ANIMATSIYALAR LABORATORIYASI
+       ============================================================ */
+    const ANIMATIONS = [
+      {
+        title: '1. Neon Pulse & Levitation',
+        desc: 'Elementning yengil yuqoriga-pastga suzishi va nur taratishi.',
+        previewHtml: `<div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-sky-500/40 animate-bounce">CSS</div>`,
+        code: `<style>
+  @keyframes floatBox {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .float-card {
+    width: 90px; height: 90px; border-radius: 20px;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    animation: floatBox 2s ease-in-out infinite;
+  }
+</style>
+<div class="float-card"></div>`
+      },
+      {
+        title: '2. 3D Hover Lift & Scale',
+        desc: 'Kursor yaqinlashganda kartaning silliq ko‘tarilishi va kattalashishi.',
+        previewHtml: `<button type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-500 text-slate-950 font-black text-xs transition-all duration-300 hover:-translate-y-1.5 hover:scale-105 hover:shadow-xl hover:shadow-cyan-500/30 cursor-pointer">Kursorni Olib Keling</button>`,
+        code: `<style>
+  .hover-btn {
+    padding: 14px 26px; border: none; border-radius: 14px;
+    background: linear-gradient(90deg, #34d399, #06b6d4);
+    font-weight: 800; cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hover-btn:hover {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: 0 14px 30px rgba(6, 182, 212, 0.4);
+  }
+</style>
+<button class="hover-btn">Hover Tugma</button>`
+      },
+      {
+        title: '3. Radar Ping To‘lqini',
+        desc: 'Jonli holat yoki bildirishnomalar uchun kengayuvchi halqa animatsiyasi.',
+        previewHtml: `<div class="relative flex items-center justify-center"><span class="absolute w-12 h-12 rounded-full bg-sky-400/40 animate-ping"></span><span class="relative w-6 h-6 rounded-full bg-sky-400"></span></div>`,
+        code: `<style>
+  @keyframes radarPing {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  .dot { position: relative; width: 20px; height: 20px; border-radius: 50%; background: #38bdf8; }
+  .dot::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: #38bdf8; animation: radarPing 1.5s infinite;
+  }
+</style>
+<div class="dot"></div>`
+      }
+    ];
+
+    function renderAnimations() {
+      const grid = document.getElementById('animationsGrid');
+      grid.innerHTML = '';
+      ANIMATIONS.forEach((a, i) => {
+        const card = document.createElement('div');
+        card.className = 'glass-panel card-interactive rounded-2xl p-5 flex flex-col justify-between space-y-4';
+        card.innerHTML = `
+          <div class="space-y-2">
+            <h3 class="text-base font-black text-white">${a.title}</h3>
+            <p class="text-xs text-slate-300">${a.desc}</p>
+          </div>
+          <div class="h-32 rounded-xl bg-slate-950 border border-white/10 flex items-center justify-center">
+            ${a.previewHtml}
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="copyText(ANIMATIONS[${i}].code)" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>CSS Kodini Nusxalash</span>
+            </button>
+            <button type="button" onclick="document.getElementById('codeArea').value=ANIMATIONS[${i}].code; runEditorCode(); openTab('editor');" class="px-3.5 py-2.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-extrabold cursor-pointer">
+              Sinash
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    /* ============================================================
+       4. GIT & GITHUB BOSQICHLARI
+       ============================================================ */
+    const GIT_STEPS = [
+      {
+        step: '1-Qadam',
+        title: 'Loyiha papkasiga kirish va Git ochish',
+        desc: 'Avval loyihangiz turgan papkaga o‘ting, so‘ng yangi Git repozitoriy yarating.',
+        cmd: 'cd ~/Desktop/loyiha\ngit init'
+      },
+      {
+        step: '2-Qadam',
+        title: 'Barcha fayllarni saqlash (Commit)',
+        desc: 'index.html va boshqa fayllarni Git xotirasiga muhrlang.',
+        cmd: 'git add .\ngit commit -m "Loyiha tayyor"\ngit branch -M main'
+      },
+      {
+        step: '3-Qadam',
+        title: 'GitHub repozitoriyga ulash va yuborish',
+        desc: 'GitHub’da ochilgan repozitoriy havolasini ulang va kodni yuklang.',
+        cmd: 'git remote add origin https://github.com/username/repo.git\ngit push -u origin main'
+      },
+      {
+        step: '4-Qadam',
+        title: 'Keyingi o‘zgarishlarni yangilash',
+        desc: 'Kodga o‘zgartirish kiritganingizdan keyin faqat shu 3 buyruq kifoya.',
+        cmd: 'git add .\ngit commit -m "Yangilanish kiritildi"\ngit push'
+      }
+    ];
+
+    function renderGitSteps() {
+      const grid = document.getElementById('gitStepsGrid');
+      grid.innerHTML = '';
+      GIT_STEPS.forEach((g, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-panel rounded-2xl p-5 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">${g.step}</span>
+            <button type="button" onclick="copyText(GIT_STEPS[${idx}].cmd)" class="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-200 flex items-center gap-1 cursor-pointer">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>Nusxa</span>
+            </button>
+          </div>
+          <h3 class="text-base font-black text-white">${g.title}</h3>
+          <p class="text-xs text-slate-300">${g.desc}</p>
+          <pre class="rounded-xl bg-slate-950 border border-white/10 p-3 text-xs text-emerald-300 overflow-x-auto"><code>${g.cmd}</code></pre>
+        `;
+        grid.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    /* ============================================================
+       5. HTML & CSS TEGLAR VA XOSSALAR MA'LUMOTNOMASI
+       ============================================================ */
+    const CHEATS = [
+      { tag: '<section>', type: 'HTML5', desc: 'Sahifadagi mantiqiy mustaqil bo‘limni ajratish uchun ishlatiladi.' },
+      { tag: '<article>', type: 'HTML5', desc: 'Mustaqil maqola, post yoki mahsulot kartasi uchun semantik teg.' },
+      { tag: 'display: flex;', type: 'CSS3', desc: 'Elementlarni bir qator yoki ustunda moslashuvchan joylashtiradi.' },
+      { tag: 'display: grid;', type: 'CSS3', desc: 'Ikki o‘lchamli (ustun va qatorli) mukammal setka tuzadi.' },
+      { tag: 'backdrop-filter: blur(16px);', type: 'CSS3', desc: 'Orqa fonni xiralashtirib shaffof oyna effektini beradi.' },
+      { tag: 'transition: all 0.25s ease;', type: 'Animatsiya', desc: 'Rang, o‘lcham va joylashuv o‘zgarishini silliq animatsiya qiladi.' }
+    ];
+
+    function renderCheats() {
+      const grid = document.getElementById('cheatGrid');
+      grid.innerHTML = '';
+      CHEATS.forEach((c, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-panel card-interactive rounded-2xl p-4 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-pink-300 bg-pink-500/15 px-2.5 py-0.5 rounded-md">${c.type}</span>
+            <button type="button" onclick="copyText(CHEATS[${idx}].tag)" class="text-xs text-slate-400 hover:text-white cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="font-mono text-sm font-bold text-sky-300">${escapeHtml(c.tag)}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${c.desc}</p>
+        `;
+        grid.appendChild(card);
+      });
+      refreshIcons();
+    }
+
+    // Sahifa yuklanishi bilan barcha bo'limlarni darhol tayyorlash
+    renderLessons();
+    loadTemplate('card');
+    renderAnimations();
+    renderGitSteps();
+    renderCheats();
+    refreshIcons();
+  </script>
+</body>
+</html>
